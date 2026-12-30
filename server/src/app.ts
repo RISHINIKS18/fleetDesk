@@ -24,7 +24,7 @@ const TRIP_FIELDS = ["lr_no","loading_date","vehicle_no","party","origin","desti
   "freight","total_freight","gst","hire","total_hire","tds","munsiana","advance","balance"] as const;
 const SELECT = `select ${TRIP_FIELDS.map((f) => (f === "loading_date" ? "to_char(loading_date,'YYYY-MM-DD') loading_date" : f)).join(",")} from trips`;
 
-export function createApp(secret: string) {
+export function createApp(secret: string, demo = false) {
   const app = express();
   // Behind a proxy or load balancer, set TRUST_PROXY to how many there are, or rate limits see everyone as one visitor.
   app.set("trust proxy", Number(process.env.TRUST_PROXY) || false);
@@ -71,7 +71,7 @@ export function createApp(secret: string) {
     signIn(res, u.id).json({ ok: true });
   });
   app.post("/api/logout", (_req, res) => { res.clearCookie("session").json({ ok: true }); });
-  app.get("/api/me", auth, (req, res) => { res.json(req.user); });
+  app.get("/api/me", auth, (req, res) => { res.json({ ...req.user, demo }); });
 
   app.get("/api/template", auth, limits.download, async (_req, res) => { res.attachment("trip-template.xlsx").send(await templateWorkbook()); });
 

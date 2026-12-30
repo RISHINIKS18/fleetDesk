@@ -7,6 +7,10 @@ Profit and loss, truck availability and bulk trip upload for fleet owners. React
 Open http://localhost:5173 and click "Create company account". No database setup is needed:
 without DATABASE_URL an embedded Postgres stores data in server/data.
 
+## Demo mode (on now)
+server/src/demo.ts holds fixed logins and sample data, kept in memory. Set DEMO to false there to use the real
+database. Setting DATABASE_URL also turns it off.
+
 ## Production
 Set the variables in .env.example in your host's environment (the app does not read .env itself), then:
     npm install && npm run build && npm start

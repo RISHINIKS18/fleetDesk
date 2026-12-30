@@ -8,7 +8,7 @@ import { Trips } from "./trips";
 import { Trucks } from "./trucks";
 import { Safe, Toaster, toast } from "./ui";
 
-export type User = { name: string; company: string; role: "owner" | "staff" };
+export type User = { name: string; company: string; role: "owner" | "staff"; demo?: boolean };
 const PAGES: { id: string; label: string; icon: IconName; owner?: boolean }[] = [
   { id: "home", label: "Home", icon: "home" },
   { id: "trucks", label: "Trucks", icon: "truck" },
@@ -44,7 +44,7 @@ export function App() {
   return (
     <div className="shell">
       <header className="side">
-        <div className="brand"><Icon name="truck" />FleetDesk</div>
+        <div className="brand"><Icon name="truck" />FleetDesk{user.demo && <span className="demo" title="Sample data. Changes are cleared when the app restarts.">Demo</span>}</div>
         <nav aria-label="Main menu">
           {pages.map((p) => (
             <a key={p.id} href={`#${p.id}`} className={p.id === page ? "on" : ""} aria-current={p.id === page ? "page" : undefined}><Icon name={p.icon} /><span>{p.label}</span></a>

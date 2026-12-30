@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
 import { initDb } from "./db.js";
 import { createApp } from "./app.js";
+import { seedDemo } from "./demo.js";
 import { today } from "./fleet.js";
 
 const HEAD = ["LR.No.","Loading Date","Billing Party Name","Vehicle No","Origin","Destination","Freight","Loading Charges","Total Freight","Beneficiary Name","Hire","Hamali Loading","Total Hire","TDS Amount","ATH Paid","Material"];
@@ -166,4 +167,18 @@ test("own trucks and expenses", () => withApp(async (call) => {
   assert.equal((await call(`/expenses/${list.rows[0].id}`, staff, undefined, "DELETE")).status, 404); // written by the owner
   assert.equal((await call(`/expenses/${first.data.id}`, other, undefined, "DELETE")).status, 404);
   assert.equal((await call(`/expenses/${first.data.id}`, staff, undefined, "DELETE")).status, 200);
+}));
+
+test("demo data", () => withApp(async (call) => {
+  await seedDemo();
+  const login = async (email: string, password: string) => (await call("/login", "", { email, password })).cookie;
+  const owner = await login("owner@fleetdesk.test", "Truck-105294"), staff = await login("staff@fleetdesk.test", "Truck-235821");
+  const all = (await call("/dashboard", owner)).data;
+  assert.ok(all.totals.profit > 0 && all.totals.loss_trips > 0 && all.totals.expenses > 0);
+  assert.deepEqual([all.totals.trips, all.totals.uncosted], [240, 0]);
+  const trucks = (await call("/trucks", staff)).data;
+  const n = (s: string) => trucks.filter((t: any) => t.status === s).length;
+  assert.deepEqual([n("free"), n("trip"), n("repair"), n("check")], [6, 5, 1, 2]);
+  assert.ok(trucks.every((t: any) => t.status !== "trip" || (t.product && t.place && t.free_on)));
+  assert.equal((await call("/dashboard", staff)).status, 403);
 }));
