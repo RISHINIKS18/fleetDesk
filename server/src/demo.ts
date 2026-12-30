@@ -65,7 +65,7 @@ export async function seedDemo() {
     const half = TRIPS / 2;
     for (const [n, part] of [trips.slice(0, half), trips.slice(half)].entries()) {
       const [batch] = await q("insert into batches(company_id,user_id,filename,row_count,created_at) values($1,$2,$3,$4,$5::date) returning id",
-        [company, users[n], `trips-part-${n + 1}.xlsx`, part.length, part.at(-1)!.loading_date]);
+        [company, users[n], `trips-part-${n + 1}.xlsx`, part.length, part[part.length - 1].loading_date]);
       await q(`insert into trips(company_id,batch_id,lr_no,loading_date,vehicle_no,party,origin,destination,product,vehicle_type,transporter,freight,total_freight,gst,hire,total_hire,tds,munsiana,advance,balance)
         select $1,$2,lr_no,loading_date,vehicle_no,party,origin,destination,product,vehicle_type,transporter,freight,total_freight,gst,hire,total_hire,tds,munsiana,advance,balance
         from json_populate_recordset(null::trips, $3::text::json) order by lr_no`, [company, batch.id, JSON.stringify(part)]);

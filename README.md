@@ -42,3 +42,8 @@ Counts are kept in memory: use a shared store if you run more than one server.
 
 ## Not included yet
 Password reset, editing trip amounts, and sending data into other software.
+
+## Vercel
+vercel.json and api/index.ts run the screens and the API in one Vercel project. Import the whole repository and leave
+Root Directory empty. Demo mode needs no variables, but changes made there can disappear at any time.
+For real use set DATABASE_URL and JWT_SECRET in Vercel. Uploads on Vercel are limited to about 4.5 MB.
